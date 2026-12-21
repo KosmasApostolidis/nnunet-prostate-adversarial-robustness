@@ -147,7 +147,7 @@ PYTHONPATH=src python experiments/plot_resenc_paper_figures.py --fig1-metrics   
 
 ## Attacks
 
-The paper uses FGSM, PGD and Auto-PGD (`auto_pgd.py`), all run through
+The slice-level paper reports FGSM only. FGSM, PGD and Auto-PGD (`auto_pgd.py`) all run through
 `src/mri_prostate_seg/experiments/slice_vulnerability/perturbations.py`. The others are implemented, configured and
 runnable through `experiments/pgd_adversarial_evaluation.py --attack <name>`.
 
