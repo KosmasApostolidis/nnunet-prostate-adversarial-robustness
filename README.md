@@ -81,7 +81,7 @@ If you are retraining on your own data instead, run `nnUNetv2_plan_and_preproces
 All commands are run from the repository root. Add `--max-samples 5` to any of them for a quick smoke test.
 
 The slice-level analyses (Figs. 1–2 and every statistic in the text) come from one runner,
-`experiments/slice_vulnerability_analysis.py`, followed by two analysis scripts. The runner attacks each case natively at
+`experiments/slice_vulnerability_analysis.py`, followed by the analysis scripts in the table below. The runner attacks each case natively at
 every ε (nothing is projected down from a larger budget) and writes per-slice and per-case CSVs. In the per-case CSVs HD95 and ASD are in
 physical mm (ASD is the symmetric `medpy.assd`); in the per-slice CSVs they are in pixels (0.5 mm in-plane), and
 `slice_statistics.py` converts the per-slice ASD change to mm.
@@ -93,6 +93,14 @@ physical mm (ASD is the symmetric `medpy.assd`); in the per-slice CSVs they are 
 | Regional ΔDice, Spearman, area-quartile contrasts | `python experiments/camera_ready_analysis.py --root results/paper --arms fgsm noise pgd auto_pgd` |
 | Prediction flip (adversarial vs clean prediction) | `python experiments/prediction_flip_analysis.py --attack <fgsm\|noise> --model <wg\|zones> --fold <N> --output-dir results/paper/prediction_flip` |
 | Area- and clean-Dice-adjusted contrasts, FGSM − noise, label-source split, ASD change, flip statistics | `python experiments/slice_statistics.py --root results/paper --flip-root results/paper/prediction_flip` |
+| Adjusted model (linear clean Dice; area only), common support, area- and clean-Dice-matched contrasts, base × padded | `python experiments/slice_statistics_revision.py` |
+| Region-only model (base and apex, no area or clean-Dice terms) | `python experiments/slice_region_only_fe.py` |
+| Pooled and within-patient Spearman ρ (area vs ΔDice) with patient-cluster CIs | `python experiments/slice_within_patient_spearman.py` |
+
+The last three scripts (added in `v1.0.2-embc2027`) read the per-slice CSVs from `results/camera_ready_assd/<arm>/`, so run
+the attacks with `OUT=results/camera_ready_assd`, and they write to `results/camera_ready_assd/analysis/`. Run
+`slice_statistics_revision.py` first: it reads all four arms, and `slice_region_only_fe.py` checks its area-only and
+adjusted fits against `revision_fe.csv`. They also need `patsy` (`pip install patsy`).
 
 The primary analysis is FGSM at ε = 0.1 with the ±ε noise control. The whole-volume results of an earlier, longer version
 (PGD and Auto-PGD Dice tables, qualitative grid) can still be produced with `camera_ready_analysis.py` and
