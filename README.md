@@ -96,11 +96,15 @@ physical mm (ASD is the symmetric `medpy.assd`); in the per-slice CSVs they are 
 | Adjusted model (linear clean Dice; area only), common support, area- and clean-Dice-matched contrasts, base × padded | `python experiments/slice_statistics_revision.py` |
 | Region-only model (base and apex, no area or clean-Dice terms) | `python experiments/slice_region_only_fe.py` |
 | Pooled and within-patient Spearman ρ (area vs ΔDice) with patient-cluster CIs | `python experiments/slice_within_patient_spearman.py` |
+| Robustness refits: per fold, other region cut points, without border-touching glands, without zero-clean-Dice slices; empty predictions | `python experiments/slice_statistics_robustness.py` |
+| Refit with the log reference perimeter-to-area ratio added | `python experiments/slice_perimeter_refit.py` |
 
-The last three scripts (added in `v1.0.2-embc2027`) read the per-slice CSVs from `results/camera_ready_assd/<arm>/`, so run
-the attacks with `OUT=results/camera_ready_assd`, and they write to `results/camera_ready_assd/analysis/`. Run
-`slice_statistics_revision.py` first: it reads all four arms, and `slice_region_only_fe.py` checks its area-only and
-adjusted fits against `revision_fe.csv`. They also need `patsy` (`pip install patsy`).
+The last five scripts (added in `v1.0.2-embc2027` and `v1.0.3-embc2027`) read the per-slice CSVs from
+`results/camera_ready_assd/<arm>/`, so run the attacks with `OUT=results/camera_ready_assd`, and they write to
+`results/camera_ready_assd/analysis/`. Run `slice_statistics_revision.py` first: it reads all four arms, the others import
+its model, and `slice_region_only_fe.py` checks its area-only and adjusted fits against `revision_fe.csv`. They also need
+`patsy` (`pip install patsy`). `slice_perimeter_refit.py` also reads the preprocessed reference masks and raw T2W images
+under `nnUnet_paths/`, which are not released.
 
 The primary analysis is FGSM at ε = 0.1 with the ±ε noise control. The whole-volume results of an earlier, longer version
 (PGD and Auto-PGD Dice tables, qualitative grid) can still be produced with `camera_ready_analysis.py` and
