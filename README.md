@@ -6,8 +6,8 @@ Code for the paper:
 > **"A Slice-Level Adversarial Vulnerability Analysis of nnU-Net in Prostate MRI Segmentation."**
 
 We attack two 3D nnU-Net v2 models, one for the whole gland (WG) and one for the prostate zones (TZ+CZ and PZ), with
-FGSM, PGD and Auto-PGD (Croce & Hein), and compare them with a random ±ε sign-noise control. We then measure where
-along the gland (base, mid-gland, apex) the segmentation breaks down.
+the Fast Gradient Sign Method (FGSM). We then measure where along the gland (base, mid-gland, apex) the segmentation
+breaks down, and how the foreground area of a slice relates to its loss in Dice.
 
 ## What is in this repository
 
@@ -98,17 +98,24 @@ physical mm (ASD is the symmetric `medpy.assd`); in the per-slice CSVs they are 
 | Pooled and within-patient Spearman ρ (area vs ΔDice) with patient-cluster CIs | `python experiments/slice_within_patient_spearman.py` |
 | Robustness refits: per fold, other region cut points, without border-touching glands, without zero-clean-Dice slices; empty predictions | `python experiments/slice_statistics_robustness.py` |
 | Refit with the log reference perimeter-to-area ratio added | `python experiments/slice_perimeter_refit.py` |
+| CIs of the first, central and last position bins | `python experiments/slice_end_bin_ci.py` |
+| Moved-padding runs (both arms, all folds), then their refits, the flipped-voxel outcome and the last row of Table II | `bash scripts/slice_level_flip/launch.sh`, then `python scripts/slice_level_flip/analyze_flip.py results/slice_level_flip/published results/slice_level_flip/pad-apex` |
 
-The last five scripts (added in `v1.0.2-embc2027` and `v1.0.3-embc2027`) read the per-slice CSVs from
+The scripts from `slice_statistics_revision.py` down (added in `v1.0.2-embc2027` to `v1.0.4-embc2027`) read the per-slice CSVs from
 `results/camera_ready_assd/<arm>/`, so run the attacks with `OUT=results/camera_ready_assd`, and they write to
 `results/camera_ready_assd/analysis/`. Run `slice_statistics_revision.py` first: it reads all four arms, the others import
 its model, and `slice_region_only_fe.py` checks its area-only and adjusted fits against `revision_fe.csv`. They also need
 `patsy` (`pip install patsy`). `slice_perimeter_refit.py` also reads the preprocessed reference masks and raw T2W images
 under `nnUnet_paths/`, which are not released.
 
-The primary analysis is FGSM at ε = 0.1 with the ±ε noise control. The whole-volume results of an earlier, longer version
-(PGD and Auto-PGD Dice tables, qualitative grid) can still be produced with `camera_ready_analysis.py` and
-`experiments/generate_camera_ready_fig3.py`.
+The moved-padding runs repeat the FGSM attack with nnU-Net's zero slices at the apex end instead of the base end. The
+decision rule, and which small test runs had been read when it was written, are in the header of `launch.sh`. The paper's
+runs used the CPU (`DEVICE=cpu`) for both arms: against the GPU runs, regional means agree to within 0.001 Dice, but
+single slices can differ by up to 0.2.
+
+The paper reports FGSM only, mainly at ε = 0.1, with Fig. 1 at every ε. The noise, PGD and Auto-PGD arms are not part of
+it. The whole-volume results of an earlier, longer version (PGD and Auto-PGD Dice tables, qualitative grid) can still be
+produced with `camera_ready_analysis.py` and `experiments/generate_camera_ready_fig3.py`.
 
 `<arm>` is one of `noise` (random ±ε sign noise), `fgsm`, `pgd` (random start, step 2.5ε/k, k = 20) or `auto_pgd`
 (Croce & Hein's Auto-PGD, Dice + CE objective, k = 20); `--model` is `wg` or `zones`; `<N>` = 0–4. The ε grid is
@@ -155,7 +162,7 @@ runnable through `experiments/pgd_adversarial_evaluation.py --attack <name>`.
 |------------|--------|--------|
 | — (separate script) | `fgsm.py` | FGSM: one signed-gradient step |
 | `pgd` | `pgd.py` | PGD, L∞ |
-| `auto_pgd` | `auto_pgd.py` | Auto-PGD (Croce & Hein, ICML 2020), ported to 3D segmentation; the paper's APGD |
+| `auto_pgd` | `auto_pgd.py` | Auto-PGD (Croce & Hein, ICML 2020), ported to 3D segmentation |
 | `a_pgd` | `a_pgd_campaign.py` | adaptive-step PGD (AS-PGD); used in an earlier version of the paper, not in the current one |
 | `apgd_updated` | `apgd_updated.py` | AS-PGD with a cosine step-size schedule |
 | `segpgd` | `segpgd.py` | SegPGD (Gu et al., ECCV 2022) |
