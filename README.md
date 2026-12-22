@@ -2,7 +2,7 @@
 
 Code for the paper:
 
-> K. K. Apostolidis, D. I. Zaridis, V. C. Pezoulas, N. S. Tachos, E. Mylona, K. Marias, M. Tsiknakis, and D. I. Fotiadis,
+> K. K. Apostolidis, V. C. Pezoulas, N. S. Tachos, D. I. Zaridis, E. Mylona, K. Marias, M. Tsiknakis, and D. I. Fotiadis,
 > **"Adversarial Damage to nnU-Net Prostate MRI Segmentation Is Largest at the Base and Apex."**
 
 We attack two 3D nnU-Net v2 models, one for the whole gland (WG) and one for the prostate zones (TZ+CZ and PZ), with
