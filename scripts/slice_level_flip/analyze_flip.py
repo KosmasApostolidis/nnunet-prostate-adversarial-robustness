@@ -8,7 +8,8 @@ patient-cluster bootstrap; the two trees share the bootstrap draws, so moved - b
 CI. Outcomes: Delta-Dice with base x padded and apex x padded terms (all, padded and unpadded
 volumes), and flipped voxels per mm of reference boundary (region only and adjusted).
 Writes flip_analysis.csv into the moved tree, and table2_moved_padding.csv: the paper's adjusted model
-on every volume of the moved tree (the "Padding moved to the apex" row of Table II).
+on every volume of the moved tree, with linear clean Dice (the "Padding moved to the apex" row of
+Table II) and with the clean-Dice spline (the "Moved padding and spline" row).
 """
 
 from __future__ import annotations
@@ -156,7 +157,8 @@ def main() -> None:
     out.to_csv(moved / "flip_analysis.csv", index=False)
     print(out.round(3).to_string(index=False))
     table = pd.DataFrame(
-        {"group": name, **rev.fe(g, "dice_drop", "linear")}
+        {"group": name, "clean": clean, **rev.fe(g, "dice_drop", clean)}
+        for clean in ("linear", "spline")
         for name, g in rev.groups(rev.load_slices(moved, "fgsm", 0.1))[:3]
     )
     table.to_csv(moved / "table2_moved_padding.csv", index=False)
