@@ -25,7 +25,8 @@ breaks down, and how the foreground area of a slice relates to its loss in Dice.
 
 - **Imaging data.** The WG model was trained on 951 cases from the public PI-CAI dataset
   ([Zenodo](https://zenodo.org/records/6624726)) and 445 cases from a multi-center in-house cohort. The zonal model was
-  trained on 603 in-house cases. The in-house data are not publicly available.
+  trained on 603 cases: the same 445 in-house cases and the 158 cases of the public Prostate158 dataset
+  ([paper](https://doi.org/10.1016/j.compbiomed.2022.105817)). The in-house data are not publicly available.
 - **Trained checkpoints.** These are available from the corresponding author on reasonable request.
 
 ## The two models
@@ -48,7 +49,7 @@ fold, so every case is evaluated exactly once.
 ```bash
 git clone https://github.com/KosmasApostolidis/nnunet-prostate-adversarial-robustness.git
 cd nnunet-prostate-adversarial-robustness
-pip install -r requirements.txt    # pinned: CUDA 11.7, torch 2.0.1, nnunetv2 2.2.1, numpy 1.26.2
+pip install -r requirements.txt    # pinned: torch 2.10.0 (CUDA 12.8 wheels, see dockerfile), nnunetv2 2.6.4, numpy 1.26.2
 pip install -e .                   # optional; without it, prefix commands with PYTHONPATH=src
 ```
 
